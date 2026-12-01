@@ -40,6 +40,9 @@ module RedmineMorePreviews
     # Cliff and Libre HTML previews linked their images, which the sandboxed
     # frame cannot load; they are embedded now.
     CACHE_FORMAT_VERSION = 'maintenance-6.1.9-v1'.freeze
+    # Address-space budget per ImageMagick/Ghostscript process (not the combined
+    # resident-memory usage of the process group). Keep cgroup/host limits too.
+    RASTER_PROCESS_MEMORY = 4 * 1024 * 1024 * 1024
     SAFE_DEBUG_FIELDS = %w(converter converter_version plugin_version source_type preview_format).freeze
 
   

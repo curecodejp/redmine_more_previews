@@ -23,10 +23,10 @@ class PeekMemoryTest < ActiveSupport::TestCase
       worker.preview_format = format
       worker.tmpdir = @dir
       worker.tmptarget = File.join(@dir, "index.#{format}")
-      worker.expects(:command).with do |command, options|
+      worker.expects(:command).with { |command, options|
         command.include?('pdf:') &&
           options == {memory: RedmineMorePreviews::Conversion::RASTER_PROCESS_MEMORY}
-      end.returns(true)
+      }.returns(true)
       worker.convert
     end
   end

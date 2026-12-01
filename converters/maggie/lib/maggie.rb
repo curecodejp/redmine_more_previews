@@ -115,7 +115,7 @@ class Maggie < RedmineMorePreviews::Conversion
         "#{convert_command} -density #{get_density} #{shell_quote "pdf:#{source}[0]"} #{shell_quote "#{preview_format}:#{output}"}"
       end
     end
-    command( cd + join + cmd + join + move(output)) if cmd
+    command( cd + join + cmd + join + move(output), memory: RASTER_PROCESS_MEMORY ) if cmd
   end #def
   
   def convert_command

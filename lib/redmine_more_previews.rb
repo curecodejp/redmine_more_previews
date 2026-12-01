@@ -41,8 +41,9 @@ module RedmineMorePreviews
   
   # bounds of ImageMagick's pixel cache. width, height and disk are hard limits (the
   # conversion fails): -resample enlarges an image by its own resolution, which the
-  # file sets. They do not bound Ghostscript's rendering of a PDF page, which only
-  # the time limit of the conversion stops (see Conversion#command).
+  # file sets. They do not bound Ghostscript's rendering of a PDF page, which the
+  # time limit of the conversion and the address-space limit of each process
+  # (Conversion::RASTER_PROCESS_MEMORY) stop (see Conversion#command).
   IMAGEMAGICK_LIMITS = [["width", "16KP"], ["height", "16KP"], ["area", "128MP"],
                         ["memory", "256MiB"], ["map", "512MiB"], ["disk", "1GiB"]].freeze
   

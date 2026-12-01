@@ -808,6 +808,14 @@ module RedmineMorePreviews
       Redmine::Platform.mswin? ? " & " : "; "
     end #def
     
+    # join two commands in command line, the second only run when the first
+    # succeeds: a program that fails after it began to write its output must
+    # not have the output moved into place, which would mark the conversion a
+    # success (cmd.exe and the POSIX shell both know &&)
+    def join_on_success
+      " && "
+    end #def
+    
     # list files in dir
     def ls( dir )
       Dir.glob(File.join(dir, "*"))

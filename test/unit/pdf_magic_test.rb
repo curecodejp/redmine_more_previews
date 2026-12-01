@@ -56,7 +56,8 @@ class PdfMagicTest < ActiveSupport::TestCase
       cmd = nil
       worker.expects(:command).with {|c| cmd = c}.returns(true)
       worker.convert
-      convert = cmd.split('; ').map {|part| Shellwords.split(part)}.find {|p| p.first.end_with?('convert', 'magick')}
+      assert_match(/ && mv /, cmd, format)
+      convert = cmd.split(/; | && /).map {|part| Shellwords.split(part)}.find {|p| p.first.end_with?('convert', 'magick')}
       input = convert.index("pdf:#{source}[0]")
       assert input, format
       %w(width height area memory map disk).each do |resource|

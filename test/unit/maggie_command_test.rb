@@ -477,9 +477,14 @@ class MaggieCommandTest < ActiveSupport::TestCase
   # the convert and the move command, split into arguments as the shell does
   def commands(worker)
     cmd = nil
-    worker.expects(:command).with {|c| cmd = c}.returns(true)
+    worker.expects(:command).with {|c, options|
+      cmd = c
+      options == {memory: RedmineMorePreviews::Conversion::RASTER_PROCESS_MEMORY}
+    }.returns(true)
     worker.convert
-    parts = cmd.split('; ').map {|part| Shellwords.split(part)}
+    # a convert that fails must not have its partial output moved into place
+    assert_match(/ && mv /, cmd)
+    parts = cmd.split(/; | && /).map {|part| Shellwords.split(part)}
     [parts.find {|p| p.first.end_with?('convert', 'magick')}, parts.find {|p| p.first == 'mv'}]
   end
 end

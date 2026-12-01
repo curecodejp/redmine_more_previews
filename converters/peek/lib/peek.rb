@@ -36,7 +36,7 @@ class Peek < RedmineMorePreviews::Conversion
       return unless RedmineMorePreviews.valid_pdf_magic?(source) && Redmine::Thumbnail.gs_available?
       output = thisdir("#{OUTPUT}.#{preview_format}")
       cmd    = "#{RedmineMorePreviews.convert_command} #{shell_quote "pdf:#{source}[0]"} -thumbnail #{shell_quote "#{SIZE}x#{SIZE}>"} #{shell_quote "#{preview_format}:#{output}"}"
-      command( cd + join + cmd + join + move(output) )
+      command( cd + join + cmd + join + move(output), memory: RASTER_PROCESS_MEMORY )
     end
   end #def
   

@@ -110,6 +110,25 @@ class CliffBodyTest < ActiveSupport::TestCase
     assert_includes document.text, 'Text after embed survives.'
   end
 
+  # The text of a <style> element is CSS, not markup: removing its url() must
+  # leave the rest of it as text, and must not join what is left into markup.
+  def test_style_text_stays_text
+    body = <<~HTML
+      <html><head>
+      <style>p { color: green; } &lt;/style&gt;&lt;a id="from-entities" href="https://example.invalid/"&gt;x&lt;/a&gt;</style>
+      <style>p { background: <url(https://example.invalid/a.png)/style><a id="from-url"> }</style>
+      </head><body><p>body</p></body></html>
+    HTML
+    source = "From: a@example.test\nTo: b@example.test\nSubject: s\n" \
+             "Content-Type: text/html; charset=UTF-8\n\n#{body}"
+    document = Nokogiri::HTML(convert(source))
+
+    assert_empty document.css('a')
+    assert_equal 2, document.css('style').size
+    assert_includes document.css('style').first.text, 'color: green'
+    refute_includes document.css('style').map(&:text).join, 'example.invalid/a.png'
+  end
+
   def test_frame_and_frameset_are_removed
     body = '<html><frameset><frame src="https://example.invalid/a"></frameset></html>'
     source = "From: a@example.test\nTo: b@example.test\nSubject: s\n" \

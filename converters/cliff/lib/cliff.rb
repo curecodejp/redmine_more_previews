@@ -497,10 +497,13 @@ class Cliff < RedmineMorePreviews::Conversion
     end
     
     #
-    # remove url(.*) attribute within css style tags
+    # remove url(.*) attribute within css style tags. The text stays text:
+    # replacing the node with a String would parse that String as markup.
+    # A space, not nothing, takes the place of url(...), so that what is left
+    # on its two sides cannot join into a closing tag of the style element.
     #
     doc.xpath("//style/text()").each do |node|
-      node.replace(node.content.gsub(/url\(.*?\)/, ""))
+      node.content = node.content.gsub(/url\(.*?\)/, " ")
     end
     
     #

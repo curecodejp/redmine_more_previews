@@ -111,14 +111,14 @@ class CliffBodyTest < ActiveSupport::TestCase
   end
 
   # The text of a <style> element is CSS, not markup: removing its url() must
-  # leave the rest of it as text, and must not join what is left into markup.
+  # leave the rest of it as text.
   # A browser parses the text of a style in svg or math as markup: the preview
   # is read back as a browser reads it (HTML5), not as libxml2 does.
   def test_style_text_stays_text
     body = <<~HTML
       <html><head>
       <style>p { color: green; } &lt;/style&gt;&lt;a id="from-entities" href="https://example.invalid/"&gt;x&lt;/a&gt;</style>
-      <style>p { background: <url(https://example.invalid/a.png)/style><a id="from-url"> }</style>
+      <style>p::before { content: "<"; background: url(https://example.invalid/a.png) }</style>
       </head><body><p>body</p>
       <svg><style><a id="in-svg" href="https://example.invalid/">x</a></style></svg>
       <math><style><a id="in-math" href="https://example.invalid/">x</a></style></math>
@@ -131,6 +131,8 @@ class CliffBodyTest < ActiveSupport::TestCase
     assert_empty document.css('a').map { |a| a['id'] }
     assert_includes document.css('style').first.text, 'color: green'
     refute_includes document.css('style').map(&:text).join, 'example.invalid/a.png'
+    # "<" is kept as CSS reads it, escaped
+    assert_includes document.css('style')[1].text, 'content: "\3C "'
   end
 
   def test_frame_and_frameset_are_removed

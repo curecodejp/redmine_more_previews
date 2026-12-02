@@ -505,7 +505,7 @@ class Cliff < RedmineMorePreviews::Conversion
     # as "<" in strings and no markup parser reads as the start of a tag.
     #
     doc.xpath("//style/text()").each do |node|
-      node.content = node.content.gsub(/url\(.*?\)/, " ").gsub("<", "\\3C ")
+      node.content = node.content.gsub(/url\(.*?\)/, " ").gsub("<") { "\\3C " }
     end
     
     #

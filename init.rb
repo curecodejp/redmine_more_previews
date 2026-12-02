@@ -175,6 +175,10 @@
 # 6.1.11
 #       - Answer a preview request with an empty asset parameter with the preview: it removed the previews of the file
 #       - Answer with 404 a preview of a file just deleted, of a repository folder, and parameters that are no names
+# 6.1.12
+#       - Remove external resource tags and refresh redirects from Cliff HTML email previews
+#       - Bound Maggie/Peek raster conversion address space and reject failed partial ImageMagick output
+#       - Preserve Zippy ZIP/ZIP64 resource limits on rubyzip 2 and 3; probe Redmine 7 in experimental CI
 #-----------------------------------------------------------------------------------------
 # Register plugin
 #-----------------------------------------------------------------------------------------
@@ -182,7 +186,7 @@ Redmine::Plugin.register :redmine_more_previews do
   name         'Redmine More Previews'
   author       'Cure Code Corp. (maintained fork based on JVsup / Stephan Wenzel)'
   description  'Preview various file types in redmine\'s preview pane'
-  version      '6.1.11'
+  version      '6.1.12'
   url          'https://github.com/curecodejp/redmine_more_previews'
   author_url   'https://github.com/curecodejp/redmine_more_previews'
   

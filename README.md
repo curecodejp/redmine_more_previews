@@ -2,7 +2,7 @@
 
 Preview files directly from **Redmine issue attachments, documents, files, and repository entries**. This plugin adds optional converters for office documents, email, archives, Markdown, images, PDFs, and vCards, so users can inspect content without manually downloading every file.
 
-**Current release:** [v6.1.11](https://github.com/curecodejp/redmine_more_previews/releases/tag/v6.1.11) · [Release notes](#change-log) · [Security advisories](https://github.com/curecodejp/redmine_more_previews/security/advisories)
+**Current release:** [v6.1.12](https://github.com/curecodejp/redmine_more_previews/releases/tag/v6.1.12) · [Release notes](#change-log) · [Security advisories](https://github.com/curecodejp/redmine_more_previews/security/advisories)
 
 > [!NOTE]
 > This is a **Cure Code Corp.-maintained fork**, based on [JVsup's fork](https://github.com/JVsup/redmine_more_previews) of the [original project by HugoHasenbein](https://github.com/HugoHasenbein/redmine_more_previews). It is not an official upstream release. The inherited license is **GNU GPL v2.0 or later**. General-purpose fixes can be proposed upstream separately.
@@ -29,10 +29,10 @@ Select which converters, file types, and output formats to enable in the plugin 
 | --- | --- |
 | **Redmine** | 6.0.x and 6.1.x; CI verified on **6.0.11 and 6.1.5**. For PDF previews with Maggie / Peek, use **6.0.10 / 6.1.3 or later**; see [Converter details](#converter-details) |
 | **Ruby** | 3.3.x verified (CI: **3.3.8**); other Ruby versions have not been verified |
-| **Plugin release** | **6.1.11** |
+| **Plugin release** | **6.1.12** |
 | **Operating system** | Converter-specific; **Libre needs Linux and working `bubblewrap`**; Vince requires `fork`, and its memory monitoring needs Linux `/proc` support |
 
-Redmine 7 is **not yet verified** by this fork. Support for a Redmine release does not imply that every optional converter is available on every operating system.
+Redmine 7.0.3 is included in **experimental CI** (Ruby 3.3.8 / rubyzip 3.4.x); it has not yet completed manual test-lab validation and is **not officially supported** by this release. Support for a Redmine release does not imply that every optional converter is available on every operating system.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ From the Redmine installation directory, install the maintained release into `pl
 
 ```bash
 cd /path/to/redmine
-git clone --branch v6.1.11 https://github.com/curecodejp/redmine_more_previews.git plugins/redmine_more_previews
+git clone --branch v6.1.12 https://github.com/curecodejp/redmine_more_previews.git plugins/redmine_more_previews
 bundle install
 ```
 
@@ -50,7 +50,7 @@ Install the external programs needed by the **converters you intend to enable** 
 
 ### Upgrade an existing installation
 
-Back up your Redmine configuration and check for local plugin changes before updating. The [installation command above](#install) selects the `v6.1.11` tag, so its checkout has a **detached HEAD**, not a `main` branch.
+Back up your Redmine configuration and check for local plugin changes before updating. The [installation command above](#install) selects the `v6.1.12` tag, so its checkout has a **detached HEAD**, not a `main` branch.
 
 **Before fetching**, check which repository `origin` points to:
 
@@ -70,7 +70,7 @@ Once `origin` points to `https://github.com/curecodejp/redmine_more_previews.git
 
 ```bash
 git -C plugins/redmine_more_previews fetch --tags origin
-git -C plugins/redmine_more_previews switch --detach v6.1.11
+git -C plugins/redmine_more_previews switch --detach v6.1.12
 bundle install
 ```
 
@@ -88,7 +88,7 @@ Do not run `git pull origin main` from a tag checkout: that moves the detached c
 - **6.1.2 or earlier, including older upstream/JVsup builds:** Read the **6.1.3 Upgrade precaution** in the [Change-Log](#change-log). If converter debug mode was ever enabled, stop Redmine and preview workers and carefully clear the *plugin's actual preview cache directory* before restarting, because old diagnostic files may still contain sensitive data. The routine age-based cache task does not immediately remove all such files. Verify the directory path before deletion.
 - **Libre enabled:** Review the [Linux `bubblewrap` sandbox requirements](#libre-converter-sandbox); conversion fails closed without a working sandbox.
 
-Restart Redmine using your deployment's standard method. For Passenger, run `touch tmp/restart.txt` from the Redmine root. Then confirm **Redmine More Previews 6.1.11** under *Administration → Plugins*.
+Restart Redmine using your deployment's standard method. For Passenger, run `touch tmp/restart.txt` from the Redmine root. Then confirm **Redmine More Previews 6.1.12** under *Administration → Plugins*.
 
 ### Configure and enable
 
@@ -289,11 +289,13 @@ Native speakers: please help to improve localizations
 
 ## Change-Log
 
-**Unreleased**
+**6.1.12**
 
 - **Cliff:** remove external stylesheet links, embedded content and meta refresh redirects from HTML email previews; preserve the content after unclosed `<embed>` tags. Existing Cliff previews are regenerated when next viewed.
 - **Maggie** and **Peek** run ImageMagick and Ghostscript with a limit of their address space, 4 GiB for each process (not for all of them together); they had a time limit only. An image or a PDF page that needs more is not previewed, as one that runs out of time is not. Where Ruby knows no such limit (`Process::RLIMIT_AS`), they run without it.
 - **Maggie** and **Peek:** a conversion in which ImageMagick fails is not shown, also when ImageMagick wrote part of the image: that part was moved into place and cached, f.i. an image that resampling would make wider or higher than 16K pixels was shown at its own size. Such files are now answered with `404`. Previews converted before are kept.
+- **Zippy:** preserve ZIP/ZIP64 central-directory entry and size limits across rubyzip 2.x and 3.x. Handle different end-of-central-directory and Zip64 locator interpretations conservatively, and pass the entry to `Zip::EntrySizeError` for both versions.
+- **Compatibility CI:** add Redmine 7.0.3 with rubyzip 3.4.x as an experimental target alongside Redmine 6.0.11 and 6.1.5. Passing CI does not establish full Redmine 7 support; real deployment verification remains necessary.
 
 
 **6.1.11**

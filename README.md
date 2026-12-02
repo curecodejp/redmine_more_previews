@@ -294,6 +294,7 @@ Native speakers: please help to improve localizations
 - **Cliff:** remove external stylesheet links, embedded content and meta refresh redirects from HTML email previews; preserve the content after unclosed `<embed>` tags. Existing Cliff previews are regenerated when next viewed.
 - **Maggie** and **Peek** run ImageMagick and Ghostscript with a limit of their address space, 4 GiB for each process (not for all of them together); they had a time limit only. An image or a PDF page that needs more is not previewed, as one that runs out of time is not. Where Ruby knows no such limit (`Process::RLIMIT_AS`), they run without it.
 - **Maggie** and **Peek:** a conversion in which ImageMagick fails is not shown, also when ImageMagick wrote part of the image: that part was moved into place and cached, f.i. an image that resampling would make wider or higher than 16K pixels was shown at its own size. Such files are now answered with `404`. Previews converted before are kept.
+- **Mark:** the document Pandoc writes is moved into place only when Pandoc succeeds, as for Maggie and Peek: a Pandoc that fails (f.i. out of its address space) after it began to write is not shown as a preview.
 
 
 **6.1.11**

@@ -59,9 +59,10 @@ class Cliff < RedmineMorePreviews::Conversion
   MAX_MEMORY     = 1024 * 1024 * 1024
   LOCALE_MARKER  = '.cliff_locale'.freeze
 
-  # Rebuild old email previews that still contain external resource tags.
+  # Rebuild old email previews that still contain external resource tags, or
+  # markup taken out of the text of a style element.
   def self.cache_revision
-    'cliff-1'
+    'cliff-2'
   end
 
   # Cached headers contain translated labels and localized date strings.
@@ -499,11 +500,12 @@ class Cliff < RedmineMorePreviews::Conversion
     #
     # remove url(.*) attribute within css style tags. The text stays text:
     # replacing the node with a String would parse that String as markup.
-    # A space, not nothing, takes the place of url(...), so that what is left
-    # on its two sides cannot join into a closing tag of the style element.
+    # Browsers parse the text of a style in svg or math as markup, which
+    # libxml2 does not: "<" is written as the CSS escape \3C, which CSS reads
+    # as "<" in strings and no markup parser reads as the start of a tag.
     #
     doc.xpath("//style/text()").each do |node|
-      node.content = node.content.gsub(/url\(.*?\)/, " ")
+      node.content = node.content.gsub(/url\(.*?\)/, " ").gsub("<", "\\3C ")
     end
     
     #

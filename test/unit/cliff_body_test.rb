@@ -112,19 +112,23 @@ class CliffBodyTest < ActiveSupport::TestCase
 
   # The text of a <style> element is CSS, not markup: removing its url() must
   # leave the rest of it as text, and must not join what is left into markup.
+  # A browser parses the text of a style in svg or math as markup: the preview
+  # is read back as a browser reads it (HTML5), not as libxml2 does.
   def test_style_text_stays_text
     body = <<~HTML
       <html><head>
       <style>p { color: green; } &lt;/style&gt;&lt;a id="from-entities" href="https://example.invalid/"&gt;x&lt;/a&gt;</style>
       <style>p { background: <url(https://example.invalid/a.png)/style><a id="from-url"> }</style>
-      </head><body><p>body</p></body></html>
+      </head><body><p>body</p>
+      <svg><style><a id="in-svg" href="https://example.invalid/">x</a></style></svg>
+      <math><style><a id="in-math" href="https://example.invalid/">x</a></style></math>
+      </body></html>
     HTML
     source = "From: a@example.test\nTo: b@example.test\nSubject: s\n" \
              "Content-Type: text/html; charset=UTF-8\n\n#{body}"
-    document = Nokogiri::HTML(convert(source))
+    document = Nokogiri::HTML5(convert(source))
 
-    assert_empty document.css('a')
-    assert_equal 2, document.css('style').size
+    assert_empty document.css('a').map { |a| a['id'] }
     assert_includes document.css('style').first.text, 'color: green'
     refute_includes document.css('style').map(&:text).join, 'example.invalid/a.png'
   end

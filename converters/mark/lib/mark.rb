@@ -67,7 +67,7 @@ class Mark < RedmineMorePreviews::Conversion
   #
   ########################################################################################
   def convert
-    command(cd + join + pandoc + join + move(thisdir(outfile)), memory: MAX_MEMORY)
+    command(cd + join + pandoc + join_on_success + move(thisdir(outfile)), memory: MAX_MEMORY)
   end #def
   
   #---------------------------------------------------------------------------------

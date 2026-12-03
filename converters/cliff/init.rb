@@ -53,10 +53,9 @@
 #       - show the header boxes for the file Cliff converts, selected by its content
 #       - save an attachment whose name is longer than a file system takes, or is . or ..; the subject in French
 #       - the limits and messages translated into de, es, fr, pt, pt-BR, ru and zh
-#
-
 # 1.1.9
-#       - Remove unsafe email HTML external resources, preserve style text, and invalidate unsafe cached previews.
+#       - remove external resources from HTML email previews and keep style elements as CSS text
+#
 
 require_relative 'lib/cliff'
 require_relative 'lib/cliff_lib/hooks'

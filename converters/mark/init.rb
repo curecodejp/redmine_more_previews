@@ -35,13 +35,16 @@
 #       - pandoc runs with a limit of its address space (1 GiB), and with --sandbox from 2.15
 ##
 
+# 1.1.3
+#       - Move converted Pandoc output into place only after successful completion.
+
 require_relative 'lib/mark'
 
 RedmineMorePreviews::Converter.register :mark do
   name           'Mark'
   author         'Stephan Wenzel'
   description    'Preview markup text files'
-  version        '1.1.2'
+  version        '1.1.3'
   url            'https://github.com/HugoHasenbein/redmine_more_previews_mark'
   author_url     'https://github.com/HugoHasenbein/redmine_more_previews_mark'
                  

@@ -94,7 +94,9 @@ class MarkCommandTest < ActiveSupport::TestCase
     command = nil
     worker.expects(:command).with {|value, options = {}| command = value; @options = options; true}.returns(true)
     worker.convert
-    parts = command.split('; ').map {|part| Shellwords.split(part)}
+    # a pandoc that fails must not have its partial output moved into place
+    assert_match(/ && mv /, command)
+    parts = command.split(/; | && /).map {|part| Shellwords.split(part)}
     [parts.find {|args| args.first == Mark::PANDOC_BIN},
      parts.find {|args| args.first == 'mv'}]
   end

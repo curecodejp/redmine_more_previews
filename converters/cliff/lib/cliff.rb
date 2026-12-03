@@ -59,9 +59,10 @@ class Cliff < RedmineMorePreviews::Conversion
   MAX_MEMORY     = 1024 * 1024 * 1024
   LOCALE_MARKER  = '.cliff_locale'.freeze
 
-  # Rebuild old email previews that still contain external resource tags.
+  # Rebuild old email previews that still contain external resource tags, or
+  # markup taken out of the text of a style element.
   def self.cache_revision
-    'cliff-1'
+    'cliff-2'
   end
 
   # Cached headers contain translated labels and localized date strings.
@@ -497,10 +498,18 @@ class Cliff < RedmineMorePreviews::Conversion
     end
     
     #
-    # remove url(.*) attribute within css style tags
+    # remove url(.*) attribute within css style tags. The text stays text:
+    # replacing the node with a String would parse that String as markup.
+    # Browsers parse the text of a style in svg or math as markup, which
+    # libxml2 does not. There a "<" before a letter, "/", "!" or "?" starts a
+    # tag, a comment or a CDATA section: that "<" is written as the CSS escape
+    # \3C, which CSS reads as "<" in strings and no markup parser reads as
+    # markup. A "<!--" before a style sheet, which CSS ignores, is removed
+    # instead. Any other "<" is kept, as in "@media (600px < width)".
     #
     doc.xpath("//style/text()").each do |node|
-      node.replace(node.content.gsub(/url\(.*?\)/, ""))
+      node.content = node.content.gsub(/url\(.*?\)/, " ")
+                                 .gsub(%r{<!--|<(?=[A-Za-z/!?])}) { |m| m == "<" ? "\\3C " : " " }
     end
     
     #

@@ -176,9 +176,10 @@
 #       - Answer a preview request with an empty asset parameter with the preview: it removed the previews of the file
 #       - Answer with 404 a preview of a file just deleted, of a repository folder, and parameters that are no names
 # 6.1.12
-#       - Remove external resource tags and refresh redirects from Cliff HTML email previews
-#       - Bound Maggie/Peek raster conversion address space and reject failed partial ImageMagick output
-#       - Preserve Zippy ZIP/ZIP64 resource limits on rubyzip 2 and 3; probe Redmine 7 in experimental CI
+#       - Harden Cliff HTML email preview CSS and prevent external resource loads
+#       - Bound Maggie/Peek raster process memory and reject partial failed output
+#       - Never cache partial Mark/Pandoc output on conversion failure
+#       - Preserve Zippy ZIP/ZIP64 preflight limits across rubyzip 2 and 3; probe Redmine 7 in CI
 #-----------------------------------------------------------------------------------------
 # Register plugin
 #-----------------------------------------------------------------------------------------

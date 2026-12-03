@@ -81,6 +81,7 @@ Do not run `git pull origin main` from a tag checkout: that moves the detached c
 **Before restarting**, check the version you are upgrading **from**:
 
 - **6.1.3 or later:** Cached previews are versioned and regenerated as needed; no full cache purge is normally needed.
+- **6.1.11:** 6.1.12 rebuilds Cliff HTML email previews on next view so sanitized CSS and removed external resources take effect. Other converters retain their cached previews, subject to their existing cache revisions.
 - **6.1.10:** 6.1.11 keeps the preview cache format, and no preview is converted again. A request with an empty asset parameter (see the [Change-Log](#change-log)) may have left a preview and its marker files one directory above the previews of an attachment or of a repository file, f.i. `tmp/more_previews/attachments/ID.converter`, `ID.assets` and `ID.lock`. They are not served, and need not be removed by hand: the cache cleanup task (`redmine_more_previews:cache:clean`) removes them when they have the age it removes, together with the previews of that file, which are converted again when they are next viewed. Only the `.lock` file stays.
 - **6.1.9:** 6.1.10 keeps the preview cache format. Mark previews, Zippy listings and Vince contacts are converted again when they are first viewed; the other previews are kept.
 - **Any release before 6.1.10:** the `bundle install` above removes the gems `hbl_text`, `hash_base` and `deep_try` from `Gemfile.lock`, unless another plugin needs them.
@@ -291,9 +292,10 @@ Native speakers: please help to improve localizations
 
 **6.1.12**
 
-- **Cliff:** remove external stylesheet links, embedded content and meta refresh redirects from HTML email previews; preserve the content after unclosed `<embed>` tags. Existing Cliff previews are regenerated when next viewed.
+- **Cliff:** remove external stylesheet links, embedded content and meta refresh redirects from HTML email previews; preserve the content after unclosed `<embed>` tags; keep the text of `<style>` elements as CSS text when their `url()` references are removed. Existing Cliff previews are regenerated when next viewed.
 - **Maggie** and **Peek** run ImageMagick and Ghostscript with a limit of their address space, 4 GiB for each process (not for all of them together); they had a time limit only. An image or a PDF page that needs more is not previewed, as one that runs out of time is not. Where Ruby knows no such limit (`Process::RLIMIT_AS`), they run without it.
 - **Maggie** and **Peek:** a conversion in which ImageMagick fails is not shown, also when ImageMagick wrote part of the image: that part was moved into place and cached, f.i. an image that resampling would make wider or higher than 16K pixels was shown at its own size. Such files are now answered with `404`. Previews converted before are kept.
+- **Mark:** the document Pandoc writes is moved into place only when Pandoc succeeds, as for Maggie and Peek: a Pandoc that fails (f.i. out of its address space) after it began to write is not shown as a preview.
 - **Zippy:** preserve ZIP/ZIP64 central-directory entry and size limits across rubyzip 2.x and 3.x. Handle different end-of-central-directory and Zip64 locator interpretations conservatively, and pass the entry to `Zip::EntrySizeError` for both versions.
 - **Compatibility CI:** add Redmine 7.0.3 with rubyzip 3.4.x as an experimental target alongside Redmine 6.0.11 and 6.1.5. Passing CI does not establish full Redmine 7 support; real deployment verification remains necessary.
 

@@ -211,7 +211,7 @@ class CliffCachedFragmentsTest < Redmine::ControllerTest
     assert_response :success
     assert_includes response.body, 'cached-mail-subject'
     assert_not_includes response.body, 'old header'
-    assert_equal "cliff:#{RedmineMorePreviews::Conversion::CACHE_FORMAT_VERSION}:cliff-1:normal", File.read("#{cache_dir}.converter")
+    assert_equal "cliff:#{RedmineMorePreviews::Conversion::CACHE_FORMAT_VERSION}:cliff-2:normal", File.read("#{cache_dir}.converter")
   end
 
   def test_old_cliff_cache_without_converter_revision_is_invalidated

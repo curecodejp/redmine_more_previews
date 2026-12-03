@@ -110,6 +110,35 @@ class CliffBodyTest < ActiveSupport::TestCase
     assert_includes document.text, 'Text after embed survives.'
   end
 
+  # The text of a <style> element is CSS, not markup: removing its url() must
+  # leave the rest of it as text.
+  # A browser parses the text of a style in svg or math as markup: the preview
+  # is read back as a browser reads it (HTML5), not as libxml2 does.
+  def test_style_text_stays_text
+    body = <<~HTML
+      <html><head>
+      <style>p { color: green; } &lt;/style&gt;&lt;a id="from-entities" href="https://example.invalid/"&gt;x&lt;/a&gt;</style>
+      <style>p::before { content: "<b>"; background: url(https://example.invalid/a.png) }</style>
+      <style><!-- @media (600px < width) { p { color: red } } --> <![CDATA[ <?x </style>
+      </head><body><p>body</p>
+      <svg><style><a id="in-svg" href="https://example.invalid/">x</a></style></svg>
+      <math><style><a id="in-math" href="https://example.invalid/">x</a></style></math>
+      </body></html>
+    HTML
+    source = "From: a@example.test\nTo: b@example.test\nSubject: s\n" \
+             "Content-Type: text/html; charset=UTF-8\n\n#{body}"
+    document = Nokogiri::HTML5(convert(source))
+
+    assert_empty document.css('a').map { |a| a['id'] }
+    assert_includes document.css('style').first.text, 'color: green'
+    refute_includes document.css('style').map(&:text).join, 'example.invalid/a.png'
+    # "<" is kept as CSS reads it, escaped
+    assert_includes document.css('style')[1].text, 'content: "\3C b>"'
+    # a "<" that starts no markup is kept as it is; nothing starts a comment
+    assert_includes document.css('style')[2].text, '@media (600px < width)'
+    refute_match(/<[!?]/, document.css('style').map(&:text).join)
+  end
+
   def test_frame_and_frameset_are_removed
     body = '<html><frameset><frame src="https://example.invalid/a"></frameset></html>'
     source = "From: a@example.test\nTo: b@example.test\nSubject: s\n" \

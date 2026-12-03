@@ -119,7 +119,7 @@ class CliffBodyTest < ActiveSupport::TestCase
       <html><head>
       <style>p { color: green; } &lt;/style&gt;&lt;a id="from-entities" href="https://example.invalid/"&gt;x&lt;/a&gt;</style>
       <style>p::before { content: "<b>"; background: url(https://example.invalid/a.png) }</style>
-      <style><!-- @media (600px < width) { p { color: red } } --></style>
+      <style><!-- @media (600px < width) { p { color: red } } --> <![CDATA[ <?x </style>
       </head><body><p>body</p>
       <svg><style><a id="in-svg" href="https://example.invalid/">x</a></style></svg>
       <math><style><a id="in-math" href="https://example.invalid/">x</a></style></math>
@@ -134,8 +134,9 @@ class CliffBodyTest < ActiveSupport::TestCase
     refute_includes document.css('style').map(&:text).join, 'example.invalid/a.png'
     # "<" is kept as CSS reads it, escaped
     assert_includes document.css('style')[1].text, 'content: "\3C b>"'
-    # a "<" that starts no tag is kept as it is
-    assert_includes document.css('style')[2].text, '<!-- @media (600px < width)'
+    # a "<" that starts no markup is kept as it is; nothing starts a comment
+    assert_includes document.css('style')[2].text, '@media (600px < width)'
+    refute_match(/<[!?]/, document.css('style').map(&:text).join)
   end
 
   def test_frame_and_frameset_are_removed

@@ -501,13 +501,15 @@ class Cliff < RedmineMorePreviews::Conversion
     # remove url(.*) attribute within css style tags. The text stays text:
     # replacing the node with a String would parse that String as markup.
     # Browsers parse the text of a style in svg or math as markup, which
-    # libxml2 does not. A "<" starts a tag there only before a letter or "/":
-    # that "<" is written as the CSS escape \3C, which CSS reads as "<" in
-    # strings and no markup parser reads as the start of a tag. Any other "<"
-    # is kept, as in "<!--" or "@media (600px < width)".
+    # libxml2 does not. There a "<" before a letter, "/", "!" or "?" starts a
+    # tag, a comment or a CDATA section: that "<" is written as the CSS escape
+    # \3C, which CSS reads as "<" in strings and no markup parser reads as
+    # markup. "<!--" and "-->" around a style sheet, which CSS ignores, are
+    # removed first. Any other "<" is kept, as in "@media (600px < width)".
     #
     doc.xpath("//style/text()").each do |node|
-      node.content = node.content.gsub(/url\(.*?\)/, " ").gsub(%r{<(?=[A-Za-z/])}) { "\\3C " }
+      node.content = node.content.gsub(/url\(.*?\)/, " ")
+                                 .gsub(%r{<!--|-->|<(?=[A-Za-z/!?])}) { |m| m == "<" ? "\\3C " : " " }
     end
     
     #

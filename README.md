@@ -116,7 +116,7 @@ Read [the Libre sandbox setup](#libre-converter-sandbox), [cache management](#a-
 
 ## Compatibility testing
 
-Pull requests run automated smoke tests against Redmine 6.0.11 and 6.1.5 with Ruby 3.3.8. The workflow installs the plugin into a clean Redmine checkout, resolves the Redmine bundle with SQLite, migrates the database, boots Rails, verifies that the Mark and Zippy converters are registered, checks `marcel`, `rubyzip`, and `zlib`, asserts each Redmine release's `rubyzip` requirement, and performs a basic Pandoc Markdown conversion.
+Pull requests run compatibility checks against **Redmine 6.0.11 and 6.1.5** (required) and **Redmine 7.0.3** (experimental, non-blocking), all with **Ruby 3.3.8**. The workflow installs the plugin into a clean Redmine checkout with SQLite, migrates the database, boots Rails, checks dependency versions (including rubyzip 2.x on Redmine 6 and rubyzip 3.x on Redmine 7), verifies preview security controls and HEIC/TIFF ImageMagick format support, runs the plugin test suite, and performs a Pandoc Markdown conversion. A successful experimental Redmine 7 job does not establish full Redmine 7 support.
 
 ---
 
@@ -298,6 +298,7 @@ Native speakers: please help to improve localizations
 - **Mark:** the document Pandoc writes is moved into place only when Pandoc succeeds, as for Maggie and Peek: a Pandoc that fails (f.i. out of its address space) after it began to write is not shown as a preview.
 - **Zippy:** preserve ZIP/ZIP64 central-directory entry and size limits across rubyzip 2.x and 3.x. Handle different end-of-central-directory and Zip64 locator interpretations conservatively, and pass the entry to `Zip::EntrySizeError` for both versions.
 - **Compatibility CI:** add Redmine 7.0.3 with rubyzip 3.4.x as an experimental target alongside Redmine 6.0.11 and 6.1.5. Passing CI does not establish full Redmine 7 support; real deployment verification remains necessary.
+- **Converter versions:** Cliff 1.1.9, Maggie 1.0.7, Peek 1.1.4, Mark 1.1.3 and Zippy 1.1.8 identify the versions containing these fixes. The cache identity is managed separately; only the intended Cliff preview invalidation takes effect.
 
 
 **6.1.11**

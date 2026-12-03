@@ -55,6 +55,9 @@
 #       - the limits and messages translated into de, es, fr, pt, pt-BR, ru and zh
 #
 
+# 1.1.9
+#       - Remove unsafe email HTML external resources, preserve style text, and invalidate unsafe cached previews.
+
 require_relative 'lib/cliff'
 require_relative 'lib/cliff_lib/hooks'
 
@@ -62,7 +65,7 @@ RedmineMorePreviews::Converter.register :cliff do
   name           'Cliff'
   author         'Stephan Wenzel'
   description    'Preview email files in preview pane'
-  version        '1.1.8'
+  version        '1.1.9'
   url            'https://github.com/HugoHasenbein/redmine_more_previews_cliff'
   author_url     'https://github.com/HugoHasenbein/redmine_more_previews_cliff'
                  

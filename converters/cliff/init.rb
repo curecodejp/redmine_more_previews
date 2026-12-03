@@ -53,6 +53,8 @@
 #       - show the header boxes for the file Cliff converts, selected by its content
 #       - save an attachment whose name is longer than a file system takes, or is . or ..; the subject in French
 #       - the limits and messages translated into de, es, fr, pt, pt-BR, ru and zh
+# 1.1.9
+#       - remove external resources from HTML email previews and keep style elements as CSS text
 #
 
 require_relative 'lib/cliff'
@@ -62,7 +64,7 @@ RedmineMorePreviews::Converter.register :cliff do
   name           'Cliff'
   author         'Stephan Wenzel'
   description    'Preview email files in preview pane'
-  version        '1.1.8'
+  version        '1.1.9'
   url            'https://github.com/HugoHasenbein/redmine_more_previews_cliff'
   author_url     'https://github.com/HugoHasenbein/redmine_more_previews_cliff'
                  

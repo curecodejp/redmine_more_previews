@@ -35,13 +35,16 @@
 #       - preview an animated GIF as its first frame in PNG or JPEG
 #       - the limits translated into de, es, fr, pt, pt-BR, ru and zh
 #
+# 1.0.7
+#       - Limit raster converter address space and reject partial output after a failed ImageMagick conversion.
+
 require_relative 'lib/maggie'
 
 RedmineMorePreviews::Converter.register :maggie do
   name           'Maggie'
   author         'Stephan Wenzel'
   description    'Convert images'
-  version        '1.0.6'
+  version        '1.0.7'
   url            'https://github.com/HugoHasenbein/redmine_more_previews_maggie'
   author_url     'https://github.com/HugoHasenbein/redmine_more_previews_maggie'
                  

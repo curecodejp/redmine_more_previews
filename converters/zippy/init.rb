@@ -48,13 +48,16 @@
 #       - write the table of a listing itself, without Array#to_html of the gem hash_base
 #       - the limits and the message of a list cut short translated into de, es, fr, pt, pt-BR, ru and zh
 
+# 1.1.8
+#       - Preserve ZIP and ZIP64 preflight limits under rubyzip 2 and 3.
+
 require_relative 'lib/zippy'
 
 RedmineMorePreviews::Converter.register :zippy do
   name           'Zippy'
   author         'Stephan Wenzel'
   description    'Zip Converter'
-  version        '1.1.7'
+  version        '1.1.8'
   url            'https://github.com/HugoHasenbein/redmine_more_previews_zippy'
   author_url     'https://github.com/HugoHasenbein/redmine_more_previews_zippy'
                    

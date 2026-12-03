@@ -32,13 +32,16 @@
 #       - convert PDF thumbnails with the plugin's time limit and ImageMagick resource limits
 #
 #
+# 1.1.4
+#       - Limit raster converter address space and reject partial output after a failed ImageMagick conversion.
+
 require_relative 'lib/peek'
 
 RedmineMorePreviews::Converter.register :peek do
   name           'Peek'
   author         'Stephan Wenzel'
   description    'Preview PDF in preview pane'
-  version        '1.1.3'
+  version        '1.1.4'
   url            'https://github.com/HugoHasenbein/redmine_more_previews_peek'
   author_url     'https://github.com/HugoHasenbein/redmine_more_previews_peek'
                  

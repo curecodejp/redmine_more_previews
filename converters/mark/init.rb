@@ -33,10 +33,9 @@
 # 1.1.2
 #       - convert to the configured format, not to the format of the request
 #       - pandoc runs with a limit of its address space (1 GiB), and with --sandbox from 2.15
-##
-
 # 1.1.3
-#       - Move converted Pandoc output into place only after successful completion.
+#       - move the document Pandoc writes into place only when Pandoc succeeds
+##
 
 require_relative 'lib/mark'
 

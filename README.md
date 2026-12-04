@@ -27,7 +27,7 @@ Select which converters, file types, and output formats to enable in the plugin 
 
 | Component | Supported / verified |
 | --- | --- |
-| **Redmine** | 6.0.x and 6.1.x; CI verified on **6.0.11 and 6.1.5**. For PDF previews with Maggie / Peek, use **6.0.10 / 6.1.3 or later**; see [Converter details](#converter-details) |
+| **Redmine** | 6.0.x and 6.1.x; CI targets **6.0.11 and 6.1.7**. For PDF previews with Maggie / Peek, use **6.0.10 / 6.1.3 or later**; see [Converter details](#converter-details) |
 | **Ruby** | 3.3.x verified (CI: **3.3.8**); other Ruby versions have not been verified |
 | **Plugin release** | **6.1.12** |
 | **Operating system** | Converter-specific; **Libre needs Linux and working `bubblewrap`**; Vince requires `fork`, and its memory monitoring needs Linux `/proc` support |
@@ -116,7 +116,7 @@ Read [the Libre sandbox setup](#libre-converter-sandbox), [cache management](#a-
 
 ## Compatibility testing
 
-Pull requests run compatibility checks against **Redmine 6.0.11 and 6.1.5** (required) and **Redmine 7.0.3** (experimental, non-blocking), all with **Ruby 3.3.8**. The workflow installs the plugin into a clean Redmine checkout with SQLite, migrates the database, boots Rails, checks dependency versions (including rubyzip 2.x on Redmine 6 and rubyzip 3.x on Redmine 7), verifies preview security controls and HEIC/TIFF ImageMagick format support, runs the plugin test suite, and performs a Pandoc Markdown conversion. A successful experimental Redmine 7 job does not establish full Redmine 7 support.
+Pull requests run compatibility checks against **Redmine 6.0.11 and 6.1.7** (required) and **Redmine 7.0.3** (experimental, non-blocking), all with **Ruby 3.3.8**. The workflow installs the plugin into a clean Redmine checkout with SQLite, migrates the database, boots Rails, checks dependency versions (including rubyzip 2.x on Redmine 6 and rubyzip 3.x on Redmine 7), verifies preview security controls and HEIC/TIFF ImageMagick format support, runs the plugin test suite, and performs a Pandoc Markdown conversion. A successful experimental Redmine 7 job does not establish full Redmine 7 support.
 
 ---
 

@@ -175,7 +175,7 @@ The following converter descriptions include details of their supported file typ
 
 ---
 
-![Libre](doc/libre/logo.png "Libre")
+![Libre](icons/libre/logo.png "Libre")
 
 The hardened Libre 1.1.4 converter requires Linux, `/usr/bin/soffice`, `/usr/bin/bwrap` and permission to create unprivileged namespaces as the Redmine service user. See [Libre converter sandbox](#libre-converter-sandbox).
 
@@ -191,7 +191,7 @@ Historically reported as tested in the upstream project (not independently re-ve
 
 ---
 
-![Cliff](doc/cliff/logo.png "Cliff")
+![Cliff](icons/cliff/logo.png "Cliff")
 
 This plugin requires no additional software to be installed on your system. 
 
@@ -207,7 +207,7 @@ An email larger than 50 MiB, with more than 1,000 MIME parts, or with multipart 
 
 ---
 
-![Mark](doc/mark/logo.png "Mark")
+![Mark](icons/mark/logo.png "Mark")
 
 Mark uses Pandoc to do the conversion. Currently supported is:
 
@@ -217,13 +217,13 @@ Pandoc 2.15 and later run with `--sandbox`: the document converted cannot make P
 
 ---
 
-![Peek](doc/peek/logo.png "Peek")
+![Peek](icons/peek/logo.png "Peek")
 
 Peek lets you preview pdf-Files in the browser. Peek uses imagemagick to do the conversion. Imagemagick uses Ghostscript as a delegate to handle pdf files. Pdf previews can be the full pdf or a png, jpg or gif of the first page. Please note, that the conversion resolution strongly depends on your ImageMagick's configuration in the delegates file. Please consult ImageMagick's configuration help to edit the delegates file.
 
 ---
 
-![Zippy](doc/zippy/logo.png "Zippy")
+![Zippy](icons/zippy/logo.png "Zippy")
 
 Zippy lets you preview zip, tgz or tar-Files in the browser. Click on an entry to download one individual file from within the compressed file.
 
@@ -231,7 +231,7 @@ A zip with more than 10,000 entries is not opened, and the list of a tar or tgz 
 
 ---
 
-![Maggie](doc/maggie/logo.png "Maggie")
+![Maggie](icons/maggie/logo.png "Maggie")
 
 Maggie converts images from one format to another and downscales images.
 
@@ -254,13 +254,13 @@ Maggie hands uploaded files and repository files to ImageMagick, and PDF files t
 
 ---
 
-![Pass](doc/pass/logo.png "Pass")
+![Pass](icons/pass/logo.png "Pass")
 
 Pass lets you pass through html.
 
 ---
 
-![Vince](doc/vince/logo.png "Vince")
+![Vince](icons/vince/logo.png "Vince")
 
 Vince lets you preview .vcf (vCard) files.
 
@@ -268,7 +268,7 @@ A vCard larger than 20 MiB is not previewed (`413`). On platforms with Ruby `for
 
 ---
 
-![NilText](doc/nil_text/logo.png "NilText") *DO NOT USE IN PRODUCTION* 
+![NilText](icons/nil_text/logo.png "NilText") *DO NOT USE IN PRODUCTION* 
 
 NilText is a development and diagnostics converter for understanding the plugin's conversion interface; **do not enable it in production**. Current debug previews expose only the allowlisted metadata fields `converter`, `converter_version`, `plugin_version`, `source_type` and `preview_format`, rather than arbitrary internal objects or repository credentials. Even limited diagnostic metadata should not be exposed to end users. NilText is **disabled by default**, and since 6.1.10 it is not registered at all when Redmine runs in production (`RAILS_ENV=production`): it is not listed in the settings and cannot be enabled there. If diagnostic previews were enabled on older versions, legacy cache files can remain on disk: follow the cache-removal upgrade precaution in the [6.1.3 Change-Log](#change-log).
 

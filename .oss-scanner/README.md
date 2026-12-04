@@ -16,7 +16,7 @@ From the repository root:
 docker build --progress=plain -f .oss-scanner/Dockerfile -t redmine-more-previews-scanner .
 ```
 
-The build downloads Redmine 6.1.5 and its Ruby gems, installs the plugin,
+The build downloads Redmine 6.1.7 and its Ruby gems, installs the plugin,
 prepares a disposable SQLite database, and executes its test suite. The
 test command has a 240-second deadline plus a 10-second forced-kill grace
 period. Its output is kept in a temporary file and only the last 60 lines,
@@ -42,7 +42,7 @@ for plugin analysis.
 
 - This is a test-only environment. Do not copy production databases,
   credentials, or customer files into the build context.
-- Redmine 6.1.5 / Ruby 3.3.8 matches the project's compatibility CI.
+- Redmine 6.1.7 / Ruby 3.3.8 matches the project's compatibility CI.
 - Conversion tools are installed for analysis; this is **not** a
   production-ready, hardened Redmine image.
 - The non-root runtime and `--network none` reduce risk, but do not make

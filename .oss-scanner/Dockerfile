@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY . /src
 
 # Match the existing Redmine compatibility workflow.
-ARG REDMINE_VERSION=6.1.5
+ARG REDMINE_VERSION=6.1.7
 RUN git clone --depth 1 --branch "${REDMINE_VERSION}" \
       https://github.com/redmine/redmine.git /redmine \
     && mkdir -p /redmine/plugins/redmine_more_previews \
@@ -28,7 +28,7 @@ RUN git clone --depth 1 --branch "${REDMINE_VERSION}" \
 
 WORKDIR /redmine
 
-# Redmine 6.1.5 already declares minitest (~> 5.27) in its Gemfile.
+# Redmine 6.1.7 already declares minitest (~> 5.27) in its Gemfile.
 # Do not write another, incompatible minitest requirement in Gemfile.local.
 RUN printf 'production:\n  adapter: sqlite3\n  database: db/redmine.sqlite3\ntest:\n  adapter: sqlite3\n  database: db/redmine_test.sqlite3\n' > config/database.yml \
     && bundle config set --local without development \

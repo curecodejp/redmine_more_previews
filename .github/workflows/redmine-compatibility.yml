@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - redmine: '6.0.11'
+          - redmine: '6.0.13'
             rubyzip_requirement: '~> 2.3.0'
             experimental: false
           - redmine: '6.1.7'

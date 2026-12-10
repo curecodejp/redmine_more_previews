@@ -32,7 +32,7 @@ Select which converters, file types, and output formats to enable in the plugin 
 | **Plugin release** | **6.1.12** |
 | **Operating system** | Converter-specific; **Libre needs Linux and working `bubblewrap`**; Vince requires `fork`, and its memory monitoring needs Linux `/proc` support |
 
-Redmine 7.0.3 is included in **experimental CI** (Ruby 3.3.8 / rubyzip 3.4.x); it has not yet completed manual test-lab validation and is **not officially supported** by this release. Support for a Redmine release does not imply that every optional converter is available on every operating system.
+Redmine 7.0.4 is included in **experimental CI** (Ruby 3.3.8 / rubyzip 3.4.x); it has not yet completed manual test-lab validation and is **not officially supported** by this release. Support for a Redmine release does not imply that every optional converter is available on every operating system.
 
 ## Getting started
 
@@ -116,7 +116,7 @@ Read [the Libre sandbox setup](#libre-converter-sandbox), [cache management](#a-
 
 ## Compatibility testing
 
-Pull requests run compatibility checks against **Redmine 6.0.11 and 6.1.7** (required) and **Redmine 7.0.3** (experimental, non-blocking), all with **Ruby 3.3.8**. The workflow installs the plugin into a clean Redmine checkout with SQLite, migrates the database, boots Rails, checks dependency versions (including rubyzip 2.x on Redmine 6 and rubyzip 3.x on Redmine 7), verifies preview security controls and HEIC/TIFF ImageMagick format support, runs the plugin test suite, and performs a Pandoc Markdown conversion. A successful experimental Redmine 7 job does not establish full Redmine 7 support.
+Pull requests run compatibility checks against **Redmine 6.0.11 and 6.1.7** (required) and **Redmine 7.0.4** (experimental, non-blocking), all with **Ruby 3.3.8**. The workflow installs the plugin into a clean Redmine checkout with SQLite, migrates the database, boots Rails, checks dependency versions (including rubyzip 2.x on Redmine 6 and rubyzip 3.x on Redmine 7), verifies preview security controls and HEIC/TIFF ImageMagick format support, runs the plugin test suite, and performs a Pandoc Markdown conversion. A successful experimental Redmine 7 job does not establish full Redmine 7 support.
 
 ---
 

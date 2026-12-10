@@ -27,13 +27,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - redmine: '6.0.11'
+          - redmine: '6.0.13'
             rubyzip_requirement: '~> 2.3.0'
             experimental: false
           - redmine: '6.1.7'
             rubyzip_requirement: '~> 2.4.0'
             experimental: false
-          - redmine: '7.0.3'
+          - redmine: '7.0.4'
             rubyzip_requirement: '~> 3.4.0'
             experimental: true
 

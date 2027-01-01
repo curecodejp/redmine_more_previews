@@ -35,6 +35,7 @@ module RedmineMorePreviews
       
       # seconds a stopped command gets to exit after TERM, before KILL
       KILL_GRACE = 3
+      FIRST_POLL = 0.001
       POLL       = 0.05
       # A separate exit status carries a controlled size-limit refusal across
       # the process boundary (the parent cannot rescue a child's exception).
@@ -127,7 +128,7 @@ module RedmineMorePreviews
       # or nil if it is still running
       def self.watch( pid, deadline, memory )
         base = resident( pid ) if memory
-        loop do
+        poll_until( deadline ) do
           status = begin
             reap( pid )
           rescue Errno::ECHILD
@@ -136,7 +137,6 @@ module RedmineMorePreviews
           return status if status
           return nil if now >= deadline
           return :memory if base && ( resident( pid ) || base ) - base > memory
-          sleep POLL
         end
       end #def
       private_class_method :watch
@@ -182,14 +182,27 @@ module RedmineMorePreviews
       
       # waits for the command until deadline; nil if it is still running then
       def self.wait( pid, deadline )
-        loop do
+        poll_until( deadline ) do
           status = reap( pid )
           return status if status
-          return nil if now >= deadline
-          sleep POLL
         end
       end #def
       private_class_method :wait
+
+      # Check short jobs promptly, then back off to the usual interval.
+      # The caller checks the status first, even on the last poll. Account
+      # for time spent checking resident memory before deciding how long to sleep.
+      def self.poll_until( deadline )
+        interval = FIRST_POLL
+        loop do
+          yield
+          remaining = deadline - now
+          return nil if remaining <= 0
+          sleep [interval, remaining].min
+          interval = [interval * 2, POLL].min
+        end
+      end #def
+      private_class_method :poll_until
       
       def self.reap( pid )
         Process.wait2( pid, Process::WNOHANG )&.last

@@ -66,10 +66,9 @@ class VinceCacheRevisionTest < Redmine::ControllerTest
 
   def test_the_etag_of_a_vince_preview_has_its_revision
     helper = Object.new.extend(RedmineMorePreviews::ControllerHelper)
-    RedmineMorePreviews::Converter.stubs(:responsible).returns(RedmineMorePreviews::Converter.find(:vince))
     assert_equal [Time.at(0), RedmineMorePreviews::Converter.find(:vince).id,
                   RedmineMorePreviews::Conversion::CACHE_FORMAT_VERSION, Vince.cache_revision, false],
-                 helper.send(:preview_etag, Time.at(0), File.join(@dir, 'card.vcf'))
+                 helper.send(:preview_etag, Time.at(0), :vince)
   end
 
   private

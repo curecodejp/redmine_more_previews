@@ -158,15 +158,12 @@ class ConversionDebugRedactionTest < ActiveSupport::TestCase
 
   def test_etag_changes_between_debug_modes
     helper = Object.new.extend(RedmineMorePreviews::ControllerHelper)
-    RedmineMorePreviews::Converter.stubs(:responsible).returns(
-      RedmineMorePreviews::Converter.find(:pass)
-    )
     RedmineMorePreviews::Converter.stubs(:debug?).returns(true)
-    debug_etag = helper.send(:preview_etag, Time.at(0), @source)
+    debug_etag = helper.send(:preview_etag, Time.at(0), :pass)
 
     RedmineMorePreviews::Converter.unstub(:debug?)
     RedmineMorePreviews::Converter.stubs(:debug?).returns(false)
-    normal_etag = helper.send(:preview_etag, Time.at(0), @source)
+    normal_etag = helper.send(:preview_etag, Time.at(0), :pass)
     assert_not_equal debug_etag, normal_etag
     assert_includes debug_etag, RedmineMorePreviews::Conversion::CACHE_FORMAT_VERSION
   end
@@ -177,12 +174,10 @@ class ConversionDebugRedactionTest < ActiveSupport::TestCase
     helper = Object.new.extend(RedmineMorePreviews::ControllerHelper)
     RedmineMorePreviews::Converter.stubs(:debug?).returns(false)
     version = RedmineMorePreviews::Conversion::CACHE_FORMAT_VERSION
-    RedmineMorePreviews::Converter.stubs(:responsible).returns(RedmineMorePreviews::Converter.find(:pass))
     assert_equal [Time.at(0), RedmineMorePreviews::Converter.find(:pass).id, version, false],
-                 helper.send(:preview_etag, Time.at(0), @source)
-    RedmineMorePreviews::Converter.stubs(:responsible).returns(RedmineMorePreviews::Converter.find(:zippy))
+                 helper.send(:preview_etag, Time.at(0), :pass)
     assert_equal [Time.at(0), RedmineMorePreviews::Converter.find(:zippy).id, version, Zippy.cache_revision, false],
-                 helper.send(:preview_etag, Time.at(0), @source)
+                 helper.send(:preview_etag, Time.at(0), :zippy)
   end
 
   private

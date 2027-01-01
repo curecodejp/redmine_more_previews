@@ -28,6 +28,15 @@ class RmpProcessTest < ActiveSupport::TestCase
     end
   end
 
+  def test_exit_during_the_last_sleep_returns_the_status_at_the_deadline
+    deadline = 0.170
+    status = Object.new
+    [[:wait], [:watch, nil], [:watch, 1024]].each do |method, *args|
+      runner, = polling_runner { |clock| status if clock >= deadline }
+      assert_same status, runner.send(method, 123, deadline, *args)
+    end
+  end
+
   def test_watch_accounts_for_time_spent_reading_resident_memory
     # Both the baseline and the first sample cost 2 ms.
     runner, sleeps = polling_runner(sample_time: 0.002)
@@ -214,12 +223,12 @@ class RmpProcessTest < ActiveSupport::TestCase
   private
 
   # A running process and a monotonic clock local to this test.
-  def polling_runner(sample_time: 0.0)
+  def polling_runner(sample_time: 0.0, &reap)
     clock = 0.0
     sleeps = []
     runner = RmpProcess.clone
     runner.define_singleton_method(:now) { clock }
-    runner.define_singleton_method(:reap) { |_pid| nil }
+    runner.define_singleton_method(:reap) { |_pid| reap&.call(clock) }
     runner.define_singleton_method(:resident) do |_pid|
       clock += sample_time
       100

@@ -35,8 +35,8 @@ module RedmineMorePreviews
       
       # seconds a stopped command gets to exit after TERM, before KILL
       KILL_GRACE = 3
-      FIRST_POLL = 0.001
-      POLL       = 0.05
+      FIRST_POLL = 0.001 # initial sleep in seconds after the first status check
+      POLL       = 0.05  # maximum sleep in seconds, also the fixed interval after TERM
       # A separate exit status carries a controlled size-limit refusal across
       # the process boundary (the parent cannot rescue a child's exception).
       TOO_LARGE_EXIT = 75

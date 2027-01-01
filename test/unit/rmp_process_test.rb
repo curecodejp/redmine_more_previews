@@ -18,6 +18,33 @@ class RmpProcessTest < ActiveSupport::TestCase
     FileUtils.rm_rf(@dir) if @dir
   end
 
+  def test_command_and_child_polling_back_off_and_stop_at_the_deadline
+    [[:wait], [:watch, nil]].each do |method, *args|
+      runner, sleeps = polling_runner
+      assert_nil runner.send(method, 123, 0.170, *args)
+      expected_ms = [1, 2, 4, 8, 16, 32, 50, 50, 7]
+      assert_equal expected_ms.size, sleeps.size
+      expected_ms.zip(sleeps) { |ms, seconds| assert_in_delta ms / 1000.0, seconds, 1e-9 }
+    end
+  end
+
+  def test_exit_during_the_last_sleep_returns_the_status_at_the_deadline
+    deadline = 0.170
+    status = Object.new
+    [[:wait], [:watch, nil], [:watch, 1024]].each do |method, *args|
+      runner, = polling_runner { |clock| status if clock >= deadline }
+      assert_same status, runner.send(method, 123, deadline, *args)
+    end
+  end
+
+  def test_watch_accounts_for_time_spent_reading_resident_memory
+    # Both the baseline and the first sample cost 2 ms.
+    runner, sleeps = polling_runner(sample_time: 0.002)
+    assert_nil runner.send(:watch, 123, 0.0045, 1024)
+    assert_equal 1, sleeps.size
+    assert_in_delta 0.0005, sleeps.first, 1e-9
+  end
+
   def test_status_of_a_command_is_returned
     assert RmpProcess.run('true', timeout: 5).success?
     assert_not RmpProcess.run('false', timeout: 5).success?
@@ -194,6 +221,25 @@ class RmpProcessTest < ActiveSupport::TestCase
   end
 
   private
+
+  # A running process and a monotonic clock local to this test.
+  def polling_runner(sample_time: 0.0, &reap)
+    clock = 0.0
+    sleeps = []
+    runner = RmpProcess.clone
+    runner.define_singleton_method(:now) { clock }
+    runner.define_singleton_method(:reap) { |_pid| reap&.call(clock) }
+    runner.define_singleton_method(:resident) do |_pid|
+      clock += sample_time
+      100
+    end
+    runner.define_singleton_method(:sleep) do |seconds|
+      raise 'polling did not stop' if sleeps.size >= 20
+      sleeps << seconds
+      clock += seconds
+    end
+    [runner, sleeps]
+  end
 
   # where Ruby knows no RLIMIT_AS, a command runs without a memory limit (see
   # test_memory_is_left_out_where_ruby_knows_no_limit_of_the_address_space)

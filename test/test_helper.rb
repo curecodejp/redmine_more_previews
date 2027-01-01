@@ -26,6 +26,19 @@ module RedmineMorePreviews
       }
     }.freeze
 
+    # Count real calls on a cache hit, without replacing the detector or the
+    # settings. A conversion itself may need additional input checks.
+    def assert_single_preview_selection(&block)
+      detections = builds = 0
+      trace = TracePoint.new(:call) do |call|
+        detections += 1 if call.method_id == :for && call.self.equal?(Marcel::MimeType)
+        builds += 1 if call.method_id == :mime_types_of && call.self.equal?(RedmineMorePreviews::Converter)
+      end
+      trace.enable(target_thread: Thread.current, &block)
+      assert_equal 1, detections, 'Marcel calls'
+      assert_equal 1, builds, 'converter MIME table builds'
+    end
+
     # Marks an archive entry that should be written as a symlink to +target+.
     Symlink = Struct.new(:target)
 

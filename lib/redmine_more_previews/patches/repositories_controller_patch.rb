@@ -29,6 +29,8 @@ module RedmineMorePreviews
           #unloadable
             
          prepend ClassMethods
+
+          around_action :with_preview_mime_types, :only => [:entry, :more_preview, :more_asset]
             
           alias_method  :find_project_repository_for_more_preview, :find_project_repository
           before_action :find_project_repository_for_more_preview, :only => [:more_asset, :more_preview ]
@@ -90,12 +92,9 @@ module RedmineMorePreviews
           def more_preview_record; @repository;    end
           def more_preview_args;   [@path, @rev];  end
           def more_preview_name;   @entry.name;    end
-          # the bytes more_preview read (Repository#preview_content keeps them for
-          # the request): the CSP, the media type and the ETag are decided on them
-          # (the entry is not on disk, and the converter is chosen by content), and
-          # the conversion uses them, so they cannot disagree
           def more_preview_source
-            [@entry.name, {:content => @repository.preview_content(@path, @rev)}]
+            [@entry.name, {:content => @repository.preview_content(@path, @rev),
+                           :converter_id => @repository.preview_selection(@path, @rev)["converter"]&.to_sym}]
           end
           private :more_preview_record, :more_preview_args, :more_preview_name, :more_preview_source
           
@@ -160,7 +159,7 @@ module RedmineMorePreviews
               # download decision (made on the entry's content, like the conversion)
               if @repository.preview_format(@path, @rev) == 'html'
                 @preview_allows_downloads = RedmineMorePreviews::ControllerHelper.
-                  preview_allows_downloads?(@entry.name, :content => @repository.preview_content(@path, @rev))
+                  preview_allows_downloads?(*more_preview_source)
               end
               render :action => 'more_preview'
             end

@@ -30,6 +30,8 @@ module RedmineMorePreviews
           #unloadable
           
           prepend ClassMethods
+
+          around_action :with_preview_mime_types, :only => [:show, :more_preview, :more_asset]
           
           alias_method  :find_attachment_for_more_preview, :find_attachment
           alias_method  :file_readable_for_more_preview,   :file_readable
@@ -96,8 +98,9 @@ module RedmineMorePreviews
           def more_preview_record; @attachment;          end
           def more_preview_args;   [];                   end
           def more_preview_name;   @attachment.filename; end
-          # the converter is selected on the file on disk
-          def more_preview_source; [@attachment.diskfile, {}]; end
+          def more_preview_source
+            [@attachment.diskfile, {:converter_id => @attachment.preview_selection["converter"]&.to_sym}]
+          end
           private :more_preview_record, :more_preview_args, :more_preview_name, :more_preview_source
           
           # see ControllerHelper#more_preview_asset

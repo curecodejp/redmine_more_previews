@@ -215,7 +215,7 @@ module RedmineMorePreviews
     ######################################################################################
     def self.convertible?( filename )
       ext = File.extname( filename ).gsub(/\A\./,"").downcase
-      active_extensions.include?(ext)
+      active_mime_types.key?(ext)
     end #def
     
     def self.cache_previews?
@@ -308,7 +308,9 @@ module RedmineMorePreviews
     # whether the extension is one of the type (or a related type) of an active
     # converter, and is turned off there
     def self.turned_off?( ext, mime_type )
-      configured = mime_types_of(active_converters).reduce({}, :merge)[ext]
+      # The last definition wins, just as when merging the tables.
+      types = preview_mime_tables[:types].reverse_each.find { |h| h.key?(ext) }
+      configured = types && types[ext]
       configured.present? && of_type?(configured, mime_type) && select_active(ext => configured).empty?
     end #def
     private_class_method :turned_off?
@@ -399,20 +401,45 @@ module RedmineMorePreviews
       select{|key, val| installed?(key)}
     end #def
     
+    # Scope the tables to one preview action, including its filters and views.
+    # Outside it (settings, jobs, etc.) always read the current configuration.
+    def self.with_preview_mime_types
+      previous = Thread.current[:redmine_more_previews_mime_types]
+      Thread.current[:redmine_more_previews_mime_types] = {}
+      yield
+    ensure
+      Thread.current[:redmine_more_previews_mime_types] = previous
+    end #def
+
+    def self.preview_mime_tables
+      tables = Thread.current[:redmine_more_previews_mime_types] || {}
+      unless tables.key?(:active)
+        types = mime_types_of(active_converters)
+        # Select before merging: a disabled duplicate must not hide an active
+        # extension. Keep disabled entries for the content fallback as well.
+        tables[:types] = types
+        tables[:active] = types.each_with_object({}) { |h, active| active.merge!(select_active(h)) }
+      end
+      tables
+    end #def
+    private_class_method :preview_mime_tables
+
     def self.active_mime_types
-      mime_types_of(active_converters).map{|h| select_active(h) }.reduce(&:merge).to_h
+      preview_mime_tables[:active]
     end #def
     
     def self.mime_types_of( converters )
       converters.
-        map do |id, converter| 
+        map do |id, converter|
+          definitions = find(id).mime_types.to_h
           converter["mime_types"].to_h.map do |m,opts|
+            definition = definitions[m.to_sym].to_h
             [m,opts.merge(
               "converter" => id, 
-              "mime"      => find(id).mime_types.to_h.dig(m.to_sym, :mime),
-              "synonyms"  => find(id).mime_types.to_h.dig(m.to_sym, :synonyms),
-              "related"   => find(id).mime_types.to_h.dig(m.to_sym, :related),
-              "icon"      => find(id).mime_types.to_h.dig(m.to_sym, :icon)
+              "mime"      => definition[:mime],
+              "synonyms"  => definition[:synonyms],
+              "related"   => definition[:related],
+              "icon"      => definition[:icon]
             )]
           end.to_h
         end.

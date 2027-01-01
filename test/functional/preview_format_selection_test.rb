@@ -94,6 +94,27 @@ class PreviewFormatSelectionTest < Redmine::ControllerTest
     assert_equal ['preview.html'], preview_directories(a)
   end
 
+  def test_cached_html_uses_one_selection_and_the_next_request_sees_new_settings
+    a = attach_zip
+    get :more_preview, params: {id: a.id, format: 'html'}
+    assert_response :success
+
+    Zippy.any_instance.expects(:convert).never
+    assert_single_preview_selection do
+      get :more_preview, params: {id: a.id, format: 'html'}
+    end
+    assert_response :success
+    assert_includes response.headers['Content-Security-Policy'], 'allow-downloads'
+    assert_equal 'text/html; charset=utf-8', response.headers['Content-Type']
+    assert_predicate response.headers['ETag'], :present?
+
+    settings = SETTINGS.deep_dup
+    settings['converter']['zippy']['mime_types']['zip']['active'] = '0'
+    use_settings(settings)
+    get :more_preview, params: {id: a.id, format: 'html'}
+    assert_response :not_found
+  end
+
   # the page of an inline preview converts with the format "inline"; a request
   # for the html of that file is one for another format
   def test_html_of_an_inline_preview_is_another_format

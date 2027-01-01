@@ -91,6 +91,20 @@ class RepositoriesPreviewFormatTest < Redmine::ControllerTest
     assert_equal ['preview.html'], preview_directories
   end
 
+  def test_cached_archive_under_another_name_uses_one_selection
+    get :more_preview, params: entry_params('archive.txt', format: 'html')
+    assert_response :success
+
+    Zippy.any_instance.expects(:convert).never
+    assert_single_preview_selection do
+      get :more_preview, params: entry_params('archive.txt', format: 'html')
+    end
+    assert_response :success
+    assert_includes response.headers['Content-Security-Policy'], 'allow-downloads'
+    assert_equal 'text/html; charset=utf-8', response.headers['Content-Type']
+    assert_select 'a', text: 'f.txt'
+  end
+
   # the page asks for the format the conversion gives: both are decided on the
   # content of the entry, which was the extension for the page
   def test_html_content_in_a_text_file_is_previewed_as_html
@@ -155,6 +169,9 @@ class RepositoriesPreviewFormatTest < Redmine::ControllerTest
 
       get :more_preview, params: entry_params('page.txt', format: 'txt')
       assert_includes [200, 404], response.status
+      get :entry, params: entry_params('a.zip', format: 'html')
+      assert_response :success
+      assert_select 'iframe[sandbox=""]'
       get :more_preview, params: entry_params('a.zip', format: 'html')
       assert_response :not_found
     end

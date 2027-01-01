@@ -47,16 +47,14 @@ module RedmineMorePreviews
     # the sandbox flags of such a preview, for the iframe and the CSP alike
     DOWNLOAD_PREVIEW_SANDBOX = "allow-downloads allow-top-navigation-by-user-activation".freeze
 
-    # +file+ and +options+ must select the converter the same way the conversion
-    # does (Converter.convert -> Converter.responsible(file), content detection
-    # first): a text/html upload named archive.zip is rendered by Pass, so the
-    # extension alone must not grant downloads. Pass the attachment's diskfile,
-    # or the entry name with :content => the entry's bytes. Anything unreadable
-    # or unknown gets the bare sandbox.
+    # Use the record's content-first selection, never a converter named by
+    # the request. HTML named archive.zip is rendered by Pass, not Zippy.
+    # Callers without a selection still have to detect the file. Missing SCM
+    # content must not grant downloads even if the name selected Zippy.
     def self.preview_allows_downloads?(file, options = {})
       return false if file.blank? || (options.key?(:content) && options[:content].nil?)
-      converter = RedmineMorePreviews::Converter.responsible(file.to_s, options)
-      converter.present? && DOWNLOAD_PREVIEW_CONVERTERS.include?(converter.id.to_s)
+      converter = options.fetch(:converter_id) { RedmineMorePreviews::Converter.responsible(file.to_s, options)&.id }
+      DOWNLOAD_PREVIEW_CONVERTERS.include?(converter.to_s)
     end
 
     # Content-Type of a preview response. The HTML these converters generate is
@@ -82,6 +80,11 @@ module RedmineMorePreviews
     INLINE_ASSET_MIME_TYPES =
       %r{\A(?:image/(?!svg)|audio/|video/|application/pdf\z|text/plain\z)}.freeze
   
+    def with_preview_mime_types(&block)
+      RedmineMorePreviews::Converter.with_preview_mime_types(&block)
+    end
+    private :with_preview_mime_types
+
     # reload converts again and skips a remembered failure, unsafe converts
     # without the cache (and without Cliff's sweep): both take effect for
     # administrators only, for anyone else the request is served as without
@@ -154,15 +157,13 @@ module RedmineMorePreviews
     # ETag for a cached preview: the file's mtime alone would answer a conditional
     # request with 304 from a cache that another converter produced (the
     # regeneration in Conversion#cached_preview never runs on that path), so the
-    # selected converter is part of the key. file / options as in
-    # ControllerHelper.preview_allows_downloads?
-    def preview_etag(mtime, file, options = {})
+    # selected converter is part of the key.
+    def preview_etag(mtime, converter)
       # Old browser ETags must not cause a 304 from a preview cached before
       # debug diagnostics were redacted. Debug/normal modes have distinct cache
       # representations and must never share an ETag.
       # the revision of a converter (see Conversion.cache_revision) only where it
       # has one: the ETags of the others stay as they were
-      converter = RedmineMorePreviews::Converter.responsible(file.to_s, options)&.id
       revision  = RedmineMorePreviews::Conversion.cache_revision_for(converter)
       [mtime, converter, RedmineMorePreviews::Conversion::CACHE_FORMAT_VERSION, *revision,
        RedmineMorePreviews::Converter.debug?]
@@ -234,9 +235,8 @@ module RedmineMorePreviews
     #   more_preview_args    the arguments that name the file in it: none, or
     #                        [@path, @rev] (as for inline_more_preview)
     #   more_preview_name    the name of the file, f.i. for a PDF download
-    #   more_preview_source  [file, options] the converter is selected on (see
-    #                        ControllerHelper.preview_allows_downloads?): the CSP,
-    #                        the media type and the ETag are decided on them
+    #   more_preview_source  [file, options] for the download decision, including
+    #                        the converter id from the record's preview_selection
     #
     ################################################################################
     
@@ -280,7 +280,8 @@ module RedmineMorePreviews
         # PDF download names are response metadata: include them in the ETag
         # so browsers do not reuse an old index.pdf filename after a deploy
         # or after the file is renamed. Leave other formats unchanged.
-        etag = preview_etag(more_preview_record.preview_mtime(*more_preview_args, preview_params), file, source)
+        mtime = more_preview_record.preview_mtime(*more_preview_args, preview_params)
+        etag = preview_etag(mtime, source.fetch(:converter_id))
         etag << download_name if params[:format].to_s.downcase == 'pdf'
         # a browser that kept a listing served without the charset must fetch it again
         etag << preview_type if preview_type.include?("charset")

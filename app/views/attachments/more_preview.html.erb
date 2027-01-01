@@ -68,7 +68,8 @@
           ), 
           @attachment.filename,
          :type            => @attachment.preview_mime,
-         :allow_downloads => RedmineMorePreviews::ControllerHelper.preview_allows_downloads?(@attachment.diskfile)
+         :allow_downloads => RedmineMorePreviews::ControllerHelper.preview_allows_downloads?(
+           @attachment.diskfile, :converter_id => @attachment.preview_selection["converter"])
         ) %>
     </div>
   <% end %>

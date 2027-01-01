@@ -20,6 +20,19 @@ class ConverterMimeExtensionTest < ActiveSupport::TestCase
     FileUtils.rm_rf(@dir)
   end
 
+  def test_preview_mime_types_are_released_even_when_an_action_raises
+    converter = RedmineMorePreviews::Converter
+    configure('tif' => {'active' => '1', 'format' => 'png'})
+    assert_raises(IOError) do
+      converter.with_preview_mime_types do
+        assert converter.convertible?('scan.tif')
+        raise IOError
+      end
+    end
+    configure('tif' => {'active' => '0', 'format' => 'png'})
+    assert_not converter.convertible?('scan.tif')
+  end
+
   def test_each_tiff_extension_keeps_its_output_format
     configure('tif' => {'active' => '1', 'format' => 'png'}, 'tiff' => {'active' => '1', 'format' => 'jpg'})
     assert_equal 'png', RedmineMorePreviews::Converter.conversion_ext(tiff('scan.tif'))
